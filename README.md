@@ -2,7 +2,7 @@
 
 A simple web app that answers Java, DBMS and programming questions in easy language.
 
-![App screenshot](screenshot.png)
+
 
 ## Features
 - Chat-style interface with a black theme
