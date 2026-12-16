@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Study Buddy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.25.6/babel.min.js"></script>
+</head>
+<body class="bg-black text-zinc-100" style="font-family: 'Plus Jakarta Sans', Arial, sans-serif;">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const examples = [
+      "What is an interface in Java?",
+      "Explain normalization in DBMS",
+      "What are the four pillars of OOP?"
+    ];
+
+    function App() {
+      const [question, setQuestion] = useState("");
+      const [messages, setMessages] = useState([]);
+      const [loading, setLoading] = useState(false);
+
+      async function askAI() {
+        const text = question.trim();
+        if (!text || loading) return;
+
+        setMessages(old => [...old, { from: "you", text }]);
+        setQuestion("");
+        setLoading(true);
+
+        let reply;
+        try {
+          const response = await fetch("/ask", { method: "POST", body: text });
+          reply = response.ok ? await response.text() : "Could not get an answer. Please try again.";
+        } catch (error) {
+          reply = "Cannot reach the server. Check that the app is running.";
+        }
+
+        setMessages(old => [...old, { from: "ai", text: reply }]);
+        setLoading(false);
+      }
+
+      function handleKey(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          askAI();
+        }
+      }
+
+      return (
+        <div className="max-w-2xl mx-auto min-h-screen flex flex-col px-4">
+          <header className="py-5 border-b border-zinc-800">
+            <h1 className="text-xl font-bold">AI Study Buddy</h1>
+            <p className="text-sm text-zinc-400">Your assistant for Java, DBMS and programming</p>
+          </header>
+
+          <main className="flex-1 py-6 space-y-4">
+            {messages.length === 0 && (
+              <div className="pt-10">
+                <h2 className="text-3xl font-bold text-center mb-8">What would you like to learn?</h2>
+                <div className="space-y-3">
+                  {examples.map(item => (
+                    <button key={item} onClick={() => setQuestion(item)}
+                      className="block w-full text-left rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-zinc-300 hover:border-indigo-500 hover:text-white">
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {messages.map((m, i) => (
+              <div key={i} className={m.from === "you" ? "flex justify-end" : "flex justify-start"}>
+                <p className={"max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 leading-relaxed " +
+                  (m.from === "you" ? "bg-indigo-600 text-white" : "bg-zinc-900 border border-zinc-800")}>
+                  {m.text}
+                </p>
+              </div>
+            ))}
+
+            {loading && <p className="animate-pulse text-zinc-400">Thinking...</p>}
+          </main>
+
+          <div className="sticky bottom-0 bg-black py-4">
+            <div className="flex items-end gap-2 rounded-2xl border border-zinc-700 bg-zinc-950 p-2 focus-within:border-indigo-500">
+              <textarea value={question} onChange={e => setQuestion(e.target.value)} onKeyDown={handleKey}
+                rows="2" placeholder="Ask your question..." aria-label="Ask your question"
+                className="flex-1 resize-none bg-transparent px-3 py-2 outline-none placeholder:text-zinc-500" />
+              <button onClick={askAI} disabled={loading || !question.trim()}
+                className="rounded-xl bg-indigo-600 px-5 py-2 font-semibold hover:bg-indigo-500 disabled:opacity-40">
+                Ask
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
