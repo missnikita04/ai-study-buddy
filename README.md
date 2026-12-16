@@ -2,6 +2,7 @@
 
 A simple web app that answers Java, DBMS and programming questions in easy language.
 
+<img width="543" height="436" alt="image" src="https://github.com/user-attachments/assets/1e60c337-62e1-41bb-b499-8796cc0fccf3" />
 
 
 ## Features
